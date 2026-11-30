@@ -256,6 +256,7 @@ curl \
 cyrus-sasl-plain \
 default-fonts-core-mono \
 device-mapper-persistent-data \
+diffutils \
 distrobox \
 dmemcg-booster \
 dns-root-data \
