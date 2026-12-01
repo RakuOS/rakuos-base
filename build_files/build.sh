@@ -284,6 +284,7 @@ default-fonts-other-mono \
 default-fonts-other-sans \
 default-fonts-other-serif \
 device-mapper-persistent-data \
+diffutils \
 distrobox \
 dmemcg-booster \
 dns-root-data \

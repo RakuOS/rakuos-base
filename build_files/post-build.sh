@@ -108,6 +108,27 @@ done
 unset _GNU_COREUTILS _name _gnu
 /usr/libexec/rakuos/setup-uutils image-default
 
+# distrobox 1.8.2.x picks its "podman + runc" mount layout (every top-level
+# directory mounted on its own) with `podman info | grep -q runc`, which also
+# matches crun 1.31's feature list (an "org.opencontainers.runc.checkpoint"
+# annotation). On this read-only root it then writes `--volume /afs:...:ro:rslave`
+# and podman refuses it ("incorrect volume format"): the Software Center could
+# not create any container. Ask podman for the runtime's name instead, and join
+# the options with a comma as podman wants (ro,rslave). Neither is fixed
+# upstream as of 1.8.2.5; remove this when they are.
+dbx_create=/usr/bin/distrobox-create
+dbx_old='${container_manager} info 2> /dev/null | grep -q runc > /dev/null 2>&1'
+dbx_new="\${container_manager} info --format '{{.Host.OCIRuntime.Name}}' 2> /dev/null | grep -qx runc"
+dbx_text=$(cat "${dbx_create}"; echo x)   # the x keeps the trailing newline
+dbx_text=${dbx_text%x}
+printf '%s' "${dbx_text//"${dbx_old}"/${dbx_new}}" > "${dbx_create}"
+sed -i 's/:ro\${rslave}/:ro${rslave:+,rslave}/' "${dbx_create}"
+if grep -q ':ro\${rslave}' "${dbx_create}" || ! grep -q 'OCIRuntime.Name' "${dbx_create}"; then
+    echo "ERROR: distrobox-create is not what the runc patch expects; check it (still needed upstream?)"
+    exit 1
+fi
+sh -n "${dbx_create}" || { echo "ERROR: distrobox-create does not parse after the runc patch"; exit 1; }
+
 # pam_oo7 forks /usr/libexec/oo7-daemon-login at login with the login
 # process's stdout/stderr, and the helper logs at INFO to stderr. Under greetd
 # (COSMIC, Niri, Hyprland) that's the VT, so "oo7_daemon_login: Starting ...",
