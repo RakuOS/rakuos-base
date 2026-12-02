@@ -24,12 +24,13 @@
 #                               GitLab pipeline has none set either)
 #   WEBSITE_CI_API_TOKEN, WEBSITE_HOST       rakuos.org image-update notice
 #   DISPATCH_TOKEN              GitHub token allowed to start workflows in
-#                               the image repos (kde, gnome, cosmic, niri, hyprland)
+#                               the image repos (kde, gnome, cosmic, niri, hyprland, origami)
 #   TRIGGER_TOKEN_KDE           GitLab trigger token (downstream: gitlab)
 #   TRIGGER_TOKEN_GNOME         GitLab trigger token (downstream: gitlab)
 #   TRIGGER_TOKEN_COSMIC        GitLab trigger token (downstream: gitlab)
 #   TRIGGER_TOKEN_NIRI          GitLab trigger token (downstream: gitlab)
 #   TRIGGER_TOKEN_HYPRLAND      GitLab trigger token (downstream: gitlab)
+#   TRIGGER_TOKEN_ORIGAMI       GitLab trigger token (downstream: gitlab)
 
 name: Build base images
 
@@ -41,7 +42,7 @@ on:
         required: false
         default: ""
       downstream:
-        description: "Start the kde, gnome, cosmic, niri, hyprland build(s) afterwards"
+        description: "Start the kde, gnome, cosmic, niri, hyprland, origami build(s) afterwards"
         type: choice
         options: [github, gitlab, none]
         default: github
@@ -213,7 +214,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          for repo in rakuos-kde rakuos-gnome rakuos-cosmic rakuos-niri rakuos-hyprland; do
+          for repo in rakuos-kde rakuos-gnome rakuos-cosmic rakuos-niri rakuos-hyprland rakuos-origami; do
             echo "Starting rakuos/${repo} build.yml on ${BRANCH}"
             gh workflow run build.yml -R "rakuos/${repo}" --ref "${BRANCH}"
           done
@@ -227,6 +228,7 @@ jobs:
           TRIGGER_TOKEN_COSMIC: ${{ secrets.TRIGGER_TOKEN_COSMIC }}
           TRIGGER_TOKEN_NIRI: ${{ secrets.TRIGGER_TOKEN_NIRI }}
           TRIGGER_TOKEN_HYPRLAND: ${{ secrets.TRIGGER_TOKEN_HYPRLAND }}
+          TRIGGER_TOKEN_ORIGAMI: ${{ secrets.TRIGGER_TOKEN_ORIGAMI }}
         run: |
           set -euo pipefail
           trigger_pipeline() {
@@ -240,3 +242,4 @@ jobs:
           trigger_pipeline "${TRIGGER_TOKEN_COSMIC}" 81410880 cosmic
           trigger_pipeline "${TRIGGER_TOKEN_NIRI}" 84472487 niri
           trigger_pipeline "${TRIGGER_TOKEN_HYPRLAND}" 87065949 hyprland
+          trigger_pipeline "${TRIGGER_TOKEN_ORIGAMI}" 89634426 origami
