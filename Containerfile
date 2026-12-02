@@ -74,7 +74,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     set -e; \
     case "${RAKUOS_GPU}" in \
       none) \
-        if [ "${RAKUOS_VARIANT}" = "minimal" ]; then /ctx/build-minimal.sh; else /ctx/build.sh; fi; \
+        if [ "${RAKUOS_VARIANT}" = "minimal" ]; then /ctx/build.sh; else /ctx/build.sh; fi; \
         /ctx/drivers.sh; \
         /ctx/post-build.sh; \
         if [ "${RAKUOS_VARIANT}" = "minimal" ]; then /ctx/post-build-overlay.sh; fi ;; \
