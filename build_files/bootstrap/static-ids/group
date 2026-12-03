@@ -42,8 +42,10 @@ sgx:x:106:
 qemu:x:107:
 usbmuxd:x:113:
 polkitd:x:114:
+abrt:x:173:
 systemd-journal:x:190:
 systemd-resolve:x:193:
+lightdm:x:961:
 cosmic-greeter:x:962:
 greeter:x:963:
 greetd:x:964:
