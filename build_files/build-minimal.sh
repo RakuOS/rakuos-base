@@ -434,9 +434,6 @@ rum swap -y ocl-icd OpenCL-ICD-Loader --allowerasing
 rm /usr/share/applications/btop.desktop
 rm /usr/share/applications/io.github.sinelaw.fresh.desktop
 
-# enable flathub
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-
 # Disable services
 systemctl disable flatpak-add-fedora-repos.service
 systemctl mask akmods-keygen@akmods-keygen.service
