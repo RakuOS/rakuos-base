@@ -87,11 +87,15 @@ sign_kernel() {
 }
 
 # build_initramfs KVER: module dependencies and the initramfs for one kernel.
+# i18n puts loadkeys, systemd-vconsole-setup and every console keymap into
+# the (generic, --no-hostonly) initramfs, so vconsole.keymap=<keymap> on the
+# kernel command line gives the disk passphrase prompt the user's layout.
+# Without it only the US layout exists at that point.
 build_initramfs() {
     local kver="$1"
     depmod "${kver}"
     /usr/bin/dracut --no-hostonly --kver "${kver}" --reproducible --zstd -v \
-        --add ostree --add fido2 --add rakuos-overlay --add rakuos-groups --omit selinux \
+        --add ostree --add fido2 --add i18n --add rakuos-overlay --add rakuos-groups --omit selinux \
         -f "/usr/lib/modules/${kver}/initramfs.img"
     chmod 0600 "/usr/lib/modules/${kver}/initramfs.img"
 }
