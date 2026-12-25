@@ -510,6 +510,7 @@ podman-prune.timer
 # /usr/lib/environment.d/50-rakuos-ssh-agent.conf.
 systemctl enable --global \
 oo7-daemon.service \
+rakuos-flatpak-env.service \
 ssh-agent.socket
 
 # Keep the oo7 keyring password in step with the login password: pam_oo7

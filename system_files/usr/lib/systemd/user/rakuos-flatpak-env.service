@@ -1,0 +1,11 @@
+[Unit]
+Description=Give Flatpak terminals the desktop's environment
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/rakuos/flatpak-env-check
+
+[Install]
+WantedBy=graphical-session.target

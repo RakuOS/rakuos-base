@@ -1,0 +1,25 @@
+#!/bin/sh
+# Restarts flatpak-session-helper if it started before the desktop was there.
+#
+# The helper starts host commands for Flatpak apps (the shell of a Flatpak
+# terminal) with its own environment, the one it got when it started. Started
+# too early, it has no display, and xdg-open and graphical programs fail in
+# those terminals until the next login. A helper that has a display is left
+# alone: restarting it ends what Flatpak apps run through it.
+
+# Some desktops publish their variables a moment after the session is up.
+i=0
+until systemctl --user show-environment | grep -qE '^(WAYLAND_DISPLAY|DISPLAY)='; do
+    i=$((i + 1))
+    [ "$i" -ge 30 ] && exit 0
+    sleep 1
+done
+
+# Not running: when it starts, it gets the variables.
+pid=$(systemctl --user show -p MainPID --value flatpak-session-helper.service)
+[ "${pid:-0}" -gt 0 ] && [ -r "/proc/$pid/environ" ] || exit 0
+
+tr '\0' '\n' < "/proc/$pid/environ" | grep -qE '^(WAYLAND_DISPLAY|DISPLAY)=' && exit 0
+
+echo "flatpak-session-helper started without a display; restarting it"
+systemctl --user try-restart flatpak-session-helper.service
